@@ -19,13 +19,20 @@ CREATE TABLE IF NOT EXISTS categories (
     color TEXT
 );
 
+-- Schema migration log
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version TEXT PRIMARY KEY,
+    applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- MODULE II: Relational Data Model
--- Transactions table - main entity with foreign keys
+-- Transactions table - main entity with foreign keys (amount_paise stores canonical integer paise)
 CREATE TABLE IF NOT EXISTS transactions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     amount REAL NOT NULL,
+    amount_paise INTEGER,
     description TEXT,
     date DATE NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -39,6 +46,7 @@ CREATE TABLE IF NOT EXISTS budgets (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     amount REAL NOT NULL,
+    amount_paise INTEGER,
     month TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
@@ -52,6 +60,7 @@ CREATE TABLE IF NOT EXISTS recurring_transactions (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     amount REAL NOT NULL,
+    amount_paise INTEGER,
     description TEXT,
     frequency TEXT CHECK(frequency IN ('daily', 'weekly', 'monthly')),
     next_due_date DATE NOT NULL,
@@ -65,6 +74,7 @@ CREATE TABLE IF NOT EXISTS user_settings (
     theme TEXT CHECK(theme IN ('light', 'dark', 'system')) DEFAULT 'dark',
     currency TEXT DEFAULT 'INR',
     monthly_goal REAL DEFAULT 1000,
+    monthly_goal_paise INTEGER DEFAULT 100000,
     alert_threshold INTEGER DEFAULT 80,
     ai_advisor_enabled INTEGER DEFAULT 1,
     receipt_scan_enabled INTEGER DEFAULT 1,

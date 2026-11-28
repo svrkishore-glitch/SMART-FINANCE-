@@ -1,147 +1,73 @@
-# 💎 SmartFinance
+# SmartFinance — Demo Personal Finance Dashboard
 
-<p align="center">
-  <img src="assets/banner.png" alt="SmartFinance Banner" width="100%">
-</p>
+**SmartFinance** is a SQL-first personal finance tracker built with **Node.js**, **Express**, **SQLite (`sql.js`)**, **Chart.js**, optional **Valkey/Redis caching**, and optional **Groq/Gemini AI insights**.
 
-<p align="center">
-  <a href="https://github.com/IrfanCodesBTW/SmartFinance">
-    <img src="https://img.shields.io/badge/SmartFinance-v1.0.0-blue?style=for-the-badge&logo=appveyor" alt="Version">
-  </a>
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
-  <img src="https://img.shields.io/badge/Valkey-ED1C24?style=for-the-badge&logo=redis&logoColor=white" alt="Valkey">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind">
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License">
-</p>
+> **Demo-Only Boundaries:** This application runs with a single synthetic demo user (`Irfan`, `user_id = 1`) and 6 months of seeded sample student transactions (`seed.sql`). It does **not** connect to real bank accounts, UPI providers, or multi-user authentication.
 
 ---
 
-**SmartFinance** is an elite, SQL-first personal finance ecosystem designed specifically for Indian college students, freelancers, and young professionals. It's not just a tracker; it's an AI-powered financial companion that combines robust DBMS principles with modern glassmorphism aesthetics and cutting-edge predictive analytics.
+## Quick Start
 
-## ✨ Why SmartFinance?
+```bash
+git clone https://github.com/svrkishore-glitch/SMART-FINANCE-.git
+cd SMART-FINANCE-
+npm install
+cp .env.example .env   # Optional: leave AI keys blank to run core finance features offline
+npm start
+```
 
-In a world of complex banking apps, SmartFinance offers a **clean, "India-first" approach**. Whether it's tracking your daily *Chai* expenses, managing your hostel mess bills, or planning for your next tech upgrade, SmartFinance makes your money work for you.
-
----
-
-## 🚀 Key Features
-
-### 🧠 AI-Powered Intelligence
-- **AI Roast Advisor:** Get a brutally honest (and hilarious) critique of your spending habits powered by **Groq (Llama 3.1)**. It knows your name, and it's not afraid to use it.
-- **Predictive Spend Alerts:** Stay ahead of your wallet. SmartFinance predicts if you'll exceed your budget by the end of the month using linear extrapolation and historical patterns.
-- **Smart Categorization:** Just describe your transaction (e.g., "Auto to college"), and **Gemini 1.5 Flash** will automatically categorize it for you.
-
-### 📊 Advanced Analytics & UI
-- **Bento-Box Dashboard:** A stunning, glassmorphic overview of your Income, Expenses, and Savings.
-- **Interactive Visuals:** Deep-dive into your habits with Chart.js-powered doughnut charts and 6-month trend lines.
-- **Budget Health Tracking:** Real-time tracking of category-specific budgets with "Critical" and "Exceeded" alert notifications.
-- **Dark Mode Native:** A premium charcoal aesthetic designed for late-night budgeting sessions.
-
-### 🇮🇳 India-First Experience
-- **Pre-configured Categories:** UPI Payments, Mess/Food, Mobile Recharge, Rent, Tea/Snacks, and more.
-- **Localized Context:** Built for the specific financial scale of students (₹5k–₹15k) and young professionals.
-
-### 🛠️ Professional DBMS Architecture
-- **Normalized Schema:** 3NF relational design with `users`, `categories`, `transactions`, and `budgets`.
-- **Relational Power:** Utilizes logical **VIEWS** (`monthly_summary`, `budget_health`) and complex **JOINs**.
-- **Blazing Performance:** Integrated **Valkey** (Redis) caching for instant API responses and optimized database indexing.
+Open `http://localhost:3000`. On first run, `database.js` creates `smartfinance.db` from `schema.sql` and seeds synthetic demo data from `seed.sql`.
 
 ---
 
-## 🛠️ Technology Stack
+## Features
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | HTML5, Vanilla JavaScript, Tailwind CSS, Chart.js, Lucide Icons |
-| **Backend** | Node.js, Express.js |
-| **Database** | SQLite (sql.js), Relational Schema (3NF) |
-| **Caching** | Valkey (Redis) via Docker |
-| **AI/ML** | Google Gemini 1.5 Flash, Groq (Llama 3.1) |
-| **DevOps** | Docker, Git |
+- **Transactions & Filtering:** Create, edit, delete, paginate, and filter income/expense entries by month and category.
+- **Integer Paise Storage:** Financial amounts are stored canonically in integer paise (`amount_paise`) with an idempotent, backup-first migration from legacy `REAL` databases to avoid floating-point rounding drift.
+- **Budgets & Health Alerts:** Monthly per-category budgets with `healthy` / `warning` / `critical` / `exceeded` status tracking.
+- **Analytics:** Monthly income/expense/savings summaries, 6-month trends, and category breakdowns rendered with Chart.js.
+- **Optional Valkey Caching:** Transparently caches read endpoints when a Valkey/Redis server is reachable and degrades gracefully when offline.
+- **Optional AI Insights:** Categorization, receipt OCR, budget predictions, spending roast, and chat advisor (disabled cleanly with `503` when keys are not configured).
 
 ---
 
-## 📂 Project Structure
+## External AI Data Disclosure
+
+AI features are **strictly optional** and disabled unless `GROQ_API_KEY` or `GEMINI_API_KEY` is configured in `.env`:
+
+- **Groq (`GROQ_API_KEY`):** `/api/chat`, `/api/roast`, and `/api/predict-alerts` send aggregated monthly summary totals, category breakdowns, budget status, and the user's display name (`Irfan`) plus chat prompt text to Groq's API.
+- **Google Gemini (`GEMINI_API_KEY`):** `/api/suggest-category` sends the transaction description string and category names; `/api/ocr-receipt` sends the uploaded image buffer to Gemini for field extraction.
+
+Do not enter sensitive personal or real banking information into demo deployments.
+
+---
+
+## Architecture
 
 ```text
-SmartFinance/
-├── public/                 # Frontend Assets
-│   ├── index.html          # Main application shell
-│   ├── styles.css          # Custom styling & Glassmorphism
-│   ├── app.js              # State management & AI logic
-│   └── charts.js           # Data visualization engine
-├── server.js               # Express API & AI Integration
-├── database.js             # SQLite Engine & SQL Queries
-├── valkey.js               # Caching Layer (Redis compatibility)
-├── schema.sql              # Relational Schema Definitions
-├── seed.sql                # Initial Seed Data
-├── start.bat               # One-click Windows setup
-└── SPEC.md                 # Full Technical Specifications
+SMART-FINANCE-/
+├── server.js               Express bootstrap, static serving, and error middleware
+├── database.js             sql.js engine, integer paise helpers, backup & migration
+├── valkey.js               Optional Valkey/Redis cache client
+├── schema.sql              Normalized SQLite tables, indexes, and views
+├── seed.sql                Synthetic 6-month student demo dataset
+├── routes/
+│   ├── transactions.js     /api/categories, /api/transactions*, /api/recent-transactions
+│   ├── budgets.js          /api/budgets*, /api/budget-health, /api/recurring*
+│   ├── analytics.js        /api/summary, /api/trend, /api/category-*
+│   ├── ai.js               Optional Groq & Gemini routes
+│   └── system.js           /health, /api/user, /api/settings, /api/notifications, /api/cache/*
+├── utils/response.js       Shared response, validation, and cache-invalidation helpers
+├── public/                 Frontend HTML, CSS, vanilla JS, and Chart.js visualizations
+└── tests/api.test.js       Isolated temporary-DB API & migration tests
 ```
 
 ---
 
-## 🚀 Getting Started
+## Testing
 
-### Prerequisites
-- **Node.js** (v18+)
-- **Docker Desktop** (Required for the Valkey Cache container)
-- **API Keys** (Optional but required for AI features):
-  - `GROQ_API_KEY` (for AI Roast and Predictions)
-  - `GEMINI_API_KEY` (for Smart Categorization)
+Run the automated integration and migration test suite (uses an isolated temporary SQLite database in `os.tmpdir()` with Valkey disabled):
 
-### ⚡ Quick Start (Windows)
-The easiest way to launch the entire ecosystem:
-1. Open **Docker Desktop**.
-2. Double-click **`start.bat`** in the project root.
-3. Access the app at **`http://localhost:3000`**.
-
-### 🔧 Manual Installation
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Setup your `.env` file (see `.env.example`).
-4. Start the Valkey container:
-   ```bash
-   docker run -d --name valkey -p 6379:6379 valkey/valkey:latest
-   ```
-5. Run the server:
-   ```bash
-   npm start
-   ```
-
----
-
-## 🗄️ DBMS Excellence
-This project serves as a comprehensive demonstration of DBMS modules I through X:
-- **Normalization:** Full 3rd Normal Form compliance.
-- **SQL Views:** Encapsulated logic for monthly summaries and budget health.
-- **Optimization:** Strategic indexing on high-traffic columns (`date`, `category_id`, `user_id`).
-- **Set Operations:** Uses `UNION` and subqueries for multi-source notifications.
-
----
-
-## 🤝 Contributing
-Contributions are what make the open-source community an amazing place to learn, inspire, and create.
-1. Fork the Project.
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`).
-4. Push to the Branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request.
-
----
-
-## 📄 License
-Distributed under the MIT License. See `LICENSE` for more information.
-
-## 👤 Author
-**SVR KISHORE** 
-
----
-
-<p align="center">
-  <i>Built with ❤️ for the Indian Financial Future.</i>
-</p>
+```bash
+npm test
+```

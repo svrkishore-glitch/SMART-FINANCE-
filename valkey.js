@@ -182,7 +182,21 @@ async function flushAll() {
     }
 }
 
-initValkey();
+if (process.env.NODE_ENV !== 'test' && process.env.SKIP_VALKEY !== 'true') {
+    initValkey();
+}
+
+async function closeValkey() {
+    if (client) {
+        try {
+            await client.quit();
+        } catch {
+            client.disconnect();
+        }
+        client = null;
+        isConnected = false;
+    }
+}
 
 module.exports = {
     isValkeyConnected,
@@ -194,5 +208,6 @@ module.exports = {
     flushTag,
     flushAll,
     getKeyCount,
-    getMemoryInfo
+    getMemoryInfo,
+    closeValkey
 };
